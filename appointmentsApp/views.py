@@ -212,6 +212,23 @@ class citasDeTuDoctorView(generics.ListAPIView):
 
         return Cita.objects.filter(fechaInicio__date=fechaHoy, calendario__doctor__usuarioBase=usuarioId)
 
+    filter_backends = [
+        DjangoFilterBackend,
+        SearchFilter,
+    ]
+    
+    filterset_fields = [
+        "estado",
+        "calendario__doctor__especialidad",
+    ]
+    
+    search_fields = [
+        "motivo",
+        "paciente__nombre",
+        "paciente__primerApellido",
+        "paciente__segundoApellido",
+    ]
+
 @extend_schema(
     summary="GET de todas las Citas ",
     description="Consigue las citas que están programadas para hoy generalmente",
@@ -235,6 +252,23 @@ class todasLasCitasParaHoyView(generics.ListAPIView):
                 output_field=IntegerField()
             )
         ).order_by("ordenEstado", "fechaInicio")
+
+    filter_backends = [
+        DjangoFilterBackend,
+        SearchFilter,
+    ]
+    
+    filterset_fields = [
+        "estado",
+        "calendario__doctor__especialidad",
+    ]
+    
+    search_fields = [
+        "motivo",
+        "paciente__nombre",
+        "paciente__primerApellido",
+        "paciente__segundoApellido",
+    ]
 
 
 class misHorariosView(APIView):
