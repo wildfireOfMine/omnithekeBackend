@@ -288,7 +288,7 @@ class registrarseDoctorView(APIView):
         else:
             return Response(serializador.errors, status=status.HTTP_400_BAD_REQUEST)
 
-class doctorView(APIView):
+class getDoctorView(APIView):
     permission_classes = [IsAuthenticated, SinPenalizar]
 
     @extend_schema(
@@ -302,7 +302,7 @@ class doctorView(APIView):
         serializador = DoctorSerializer(doctor, many=False)
         return Response(serializador.data)
 
-class doctorPutView(APIView):
+class putDoctorView(APIView):
     permission_classes = [IsAuthenticated]
 
     @extend_schema(
@@ -326,7 +326,7 @@ class doctorPutView(APIView):
         else:
             return Response(serializador.errors, status=status.HTTP_400_BAD_REQUEST)
 
-class doctorDeleteView(APIView):
+class deleteDoctorView(APIView):
     permission_classes = [IsAuthenticated]
     @extend_schema(
         summary="DELETE de una Especialidad",

@@ -12,9 +12,9 @@ urlpatterns = [
 
     path('todosDoctores/', views.todosDoctoresView.as_view()),
     path('registrarseDoctor/', views.registrarseDoctorView.as_view()),
-    path('doctor/<int:pk>/', views.doctorView.as_view()),
-    path('doctorPut/<int:pk>/', views.doctorPutView.as_view()),
-    path('doctorDelete/<int:pk>/', views.doctorDeleteView.as_view()),
+    path('getDoctor/<int:pk>/', views.getDoctorView.as_view()),
+    path('putDoctor/<int:pk>/', views.putDoctorView.as_view()),
+    path('deleteDoctor/<int:pk>/', views.deleteDoctorView.as_view()),
 
     path('especialidades/', views.todasEspecialidadesView.as_view()),
     path('especialidadesList/', views.todasEspecialidadesListView.as_view()),
