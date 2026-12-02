@@ -32,12 +32,12 @@ urlpatterns = [
 
     path('recepcionistasList/', views.todosRecepcionistasListView.as_view()),
     path('registrarseRecepcionista/', views.registrarseRecepcionistaView.as_view()),
-    path('recepcionistaGet/<int:pk>/', views.recepcionistaGetView.as_view()),
-    path('recepcionistaPut/<int:pk>/', views.recepcionistaPutView.as_view()),
-    path('recepcionistaDelete/<int:pk>/', views.recepcionistaDeleteView.as_view()),
-    path('pacienteGet/<str:pk>/', views.pacienteGetView.as_view()),
-    path('pacientePatch/<int:pk>/', views.pacientePatchView.as_view()),
-    path('pacienteDelete/<int:pk>/', views.pacienteDeleteView.as_view()),
+    path('getRecepcionista/<int:pk>/', views.getRecepcionistaView.as_view()),
+    path('putRecepcionista/<int:pk>/', views.putRecepcionistaView.as_view()),
+    path('deleteRecepcionista/<int:pk>/', views.deleteRecepcionistaView.as_view()),
+    path('getPaciente/<str:pk>/', views.getPacienteView.as_view()),
+    path('patchPaciente/<int:pk>/', views.patchPacienteView.as_view()),
+    path('deletePaciente/<int:pk>/', views.deletePacienteView.as_view()),
     
     path('invitarUsuario/', views.invitarUsuarioView.as_view()),
     path('estadisticas/', views.estadisticasView.as_view()),

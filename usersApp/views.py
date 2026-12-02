@@ -625,7 +625,7 @@ class registrarseRecepcionistaView(APIView):
         else:
             return Response(serializador.errors, status=status.HTTP_400_BAD_REQUEST)
 
-class recepcionistaGetView(APIView):
+class getRecepcionistaView(APIView):
     permission_classes = [IsAuthenticated]
 
     @extend_schema(
@@ -639,7 +639,7 @@ class recepcionistaGetView(APIView):
         serializador = RecepcionistaSerializer(recepcionista, many=False)
         return Response(serializador.data)
 
-class recepcionistaPutView(APIView):
+class putRecepcionistaView(APIView):
     permission_classes = [IsAuthenticated]
     @extend_schema(
         summary="PUT de un Recepcionista",
@@ -661,7 +661,7 @@ class recepcionistaPutView(APIView):
         else:
             return Response(serializador.errors, status=status.HTTP_400_BAD_REQUEST)
 
-class recepcionistaDeleteView(APIView):
+class deleteRecepcionistaView(APIView):
     permission_classes = [IsAuthenticated]
     
     @extend_schema(
@@ -677,7 +677,7 @@ class recepcionistaDeleteView(APIView):
         recepcionista.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
-class pacienteGetView(APIView):
+class getPacienteView(APIView):
     permission_classes = [IsAuthenticated]
 
     @extend_schema(
@@ -691,7 +691,7 @@ class pacienteGetView(APIView):
         serializador = PacienteSerializer(paciente, many=False)
         return Response(serializador.data)
 
-class pacientePatchView(APIView):
+class patchPacienteView(APIView):
     permission_classes = [IsAuthenticated]
     
     @extend_schema(
@@ -710,7 +710,7 @@ class pacientePatchView(APIView):
             return Response(serializador.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
-class pacienteDeleteView(APIView):
+class deletePacienteView(APIView):
     permission_classes = [IsAuthenticated]
     
     @extend_schema(
