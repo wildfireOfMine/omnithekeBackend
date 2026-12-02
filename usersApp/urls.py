@@ -25,10 +25,10 @@ urlpatterns = [
 
     path('aseguradoras/', views.todasAseguradorasView.as_view()),
     path('aseguradorasList/', views.todasAseguradorasListView.as_view()),
-    path('aseguradoraGet/<int:pk>/', views.aseguradoraGetView.as_view()),
-    path('aseguradoraPost/', views.aseguradoraPostView.as_view()),
-    path('aseguradoraPut/<int:pk>/', views.aseguradoraPutView.as_view()),
-    path('aseguradoraDelete/<int:pk>/', views.aseguradoraDeleteView.as_view()),
+    path('getAseguradora/<int:pk>/', views.getAseguradoraView.as_view()),
+    path('postAseguradora/', views.postAseguradoraView.as_view()),
+    path('putAseguradora/<int:pk>/', views.putAseguradoraView.as_view()),
+    path('deleteAseguradora/<int:pk>/', views.deleteAseguradoraView.as_view()),
 
     path('recepcionistasList/', views.todosRecepcionistasListView.as_view()),
     path('registrarseRecepcionista/', views.registrarseRecepcionistaView.as_view()),

@@ -488,7 +488,7 @@ class todasAseguradorasListView(generics.ListAPIView):
         "nombre",
     ]
 
-class aseguradoraGetView(APIView):
+class getAseguradoraView(APIView):
     permission_classes = [IsAuthenticated]
 
     @extend_schema(
@@ -502,7 +502,7 @@ class aseguradoraGetView(APIView):
         serializador = AseguradoraSerializer(aseguradora, many=False)
         return Response(serializador.data)
 
-class aseguradoraPostView(generics.ListAPIView):
+class postAseguradoraView(APIView):
     permission_classes = [IsAuthenticated]
     @extend_schema(
         summary="POST de una Aseguradora",
@@ -521,7 +521,7 @@ class aseguradoraPostView(generics.ListAPIView):
             print(serializador.errors)
             return Response(serializador.errors, status=status.HTTP_400_BAD_REQUEST)
 
-class aseguradoraPutView(APIView):
+class putAseguradoraView(APIView):
     permission_classes = [IsAuthenticated]
     @extend_schema(
         summary="PUT de una Aseguradora",
@@ -538,7 +538,7 @@ class aseguradoraPutView(APIView):
         else:
             return Response(serializador.errors, status=status.HTTP_400_BAD_REQUEST)
 
-class aseguradoraDeleteView(APIView):
+class deleteAseguradoraView(APIView):
     permission_classes = [IsAuthenticated]
     @extend_schema(
         summary="DELETE de una Aseguradora",
