@@ -383,7 +383,7 @@ class todasEspecialidadesListView(generics.ListAPIView):
         "nombre",
     ]
 
-class especialidadGetView(APIView):
+class getEspecialidadView(APIView):
     permission_classes = [AllowAny]
 
     @extend_schema(
@@ -397,7 +397,7 @@ class especialidadGetView(APIView):
         serializador = EspecialidadSerializer(especialidad, many=False)
         return Response(serializador.data)
 
-class especialidadPostView(APIView):
+class postEspecialidadView(APIView):
     permission_classes = [IsAuthenticated]
     @extend_schema(
         summary="POST de una Especialidad",
@@ -414,7 +414,7 @@ class especialidadPostView(APIView):
         else:
             return Response(serializador.errors, status=status.HTTP_400_BAD_REQUEST)
 
-class especialidadPutView(APIView):
+class putEspecialidadView(APIView):
     permission_classes = [IsAuthenticated]
     @extend_schema(
         summary="PUT de una Especialidad",
@@ -431,7 +431,7 @@ class especialidadPutView(APIView):
         else:
             return Response(serializador.errors, status=status.HTTP_400_BAD_REQUEST)
 
-class especialidadDeleteView(APIView):
+class deleteEspecialidadView(APIView):
     permission_classes = [IsAuthenticated]
     @extend_schema(
         summary="DELETE de una Especialidad",

@@ -18,10 +18,10 @@ urlpatterns = [
 
     path('especialidades/', views.todasEspecialidadesView.as_view()),
     path('especialidadesList/', views.todasEspecialidadesListView.as_view()),
-    path('especialidadGet/<int:pk>/', views.especialidadGetView.as_view()),
-    path('especialidadPost/', views.especialidadPostView.as_view()),
-    path('especialidadPut/<int:pk>/', views.especialidadPutView.as_view()),
-    path('especialidadDelete/<int:pk>/', views.especialidadDeleteView.as_view()),
+    path('getEspecialidad/<int:pk>/', views.getEspecialidadView.as_view()),
+    path('postEspecialidad/', views.postEspecialidadView.as_view()),
+    path('putEspecialidad/<int:pk>/', views.putEspecialidadView.as_view()),
+    path('deleteEspecialidad/<int:pk>/', views.deleteEspecialidadView.as_view()),
 
     path('aseguradoras/', views.todasAseguradorasView.as_view()),
     path('aseguradorasList/', views.todasAseguradorasListView.as_view()),
