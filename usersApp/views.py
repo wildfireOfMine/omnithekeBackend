@@ -25,7 +25,7 @@ from django.core.exceptions import ValidationError
 from datetime import datetime
 from appointmentsApp.models import Cita
 from historyApp.models import Consulta
-from usersApp.permissions import SinPenalizar
+from usersApp.permissions import SinPenalizar, UnaCitaPorDoctor
 import secrets
 
 
@@ -289,7 +289,7 @@ class registrarseDoctorView(APIView):
             return Response(serializador.errors, status=status.HTTP_400_BAD_REQUEST)
 
 class getDoctorView(APIView):
-    permission_classes = [IsAuthenticated, SinPenalizar]
+    permission_classes = [IsAuthenticated, SinPenalizar, UnaCitaPorDoctor]
 
     @extend_schema(
         summary="GET de un Doctor",
