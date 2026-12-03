@@ -32,7 +32,7 @@ DEBUG = os.environ.get("DEBUG")
 
 ALLOWED_HOSTS = ['*']
 
-FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173")
+FRONTEND_URL = "http://localhost:5173"
 
 AUTH_USER_MODEL = "usersApp.Usuario"
 
