@@ -25,7 +25,7 @@ from django.core.exceptions import ValidationError
 from datetime import datetime
 from appointmentsApp.models import Cita
 from historyApp.models import Consulta
-from usersApp.permissions import SinPenalizar
+from usersApp.permissions import SinPenalizar, UnaCitaPorDoctor
 import secrets
 
 
@@ -288,8 +288,8 @@ class registrarseDoctorView(APIView):
         else:
             return Response(serializador.errors, status=status.HTTP_400_BAD_REQUEST)
 
-class doctorView(APIView):
-    permission_classes = [IsAuthenticated, SinPenalizar]
+class getDoctorView(APIView):
+    permission_classes = [IsAuthenticated, SinPenalizar, UnaCitaPorDoctor]
 
     @extend_schema(
         summary="GET de un Doctor",
@@ -302,7 +302,7 @@ class doctorView(APIView):
         serializador = DoctorSerializer(doctor, many=False)
         return Response(serializador.data)
 
-class doctorPutView(APIView):
+class putDoctorView(APIView):
     permission_classes = [IsAuthenticated]
 
     @extend_schema(
@@ -326,7 +326,7 @@ class doctorPutView(APIView):
         else:
             return Response(serializador.errors, status=status.HTTP_400_BAD_REQUEST)
 
-class doctorDeleteView(APIView):
+class deleteDoctorView(APIView):
     permission_classes = [IsAuthenticated]
     @extend_schema(
         summary="DELETE de una Especialidad",
@@ -338,8 +338,17 @@ class doctorDeleteView(APIView):
         print(pk)
         print(request.data)
         doctor = get_object_or_404(Doctor, pk=pk)
-        doctor.delete()
-        return Response(status=status.HTTP_204_NO_CONTENT)
+        usuario = doctor.usuarioBase
+        try:
+            doctor.delete()
+            usuario.delete()
+            
+            return Response({"mensaje":"Usuario borrado"}, status=status.HTTP_200_OK)
+        except ProtectedError:
+            usuario.is_active = False
+            usuario.save(update_fields=["is_active"])
+                
+            return Response({"mensaje":"Usuario desactivado"}, status=status.HTTP_200_OK)
 
 
 
@@ -383,7 +392,7 @@ class todasEspecialidadesListView(generics.ListAPIView):
         "nombre",
     ]
 
-class especialidadGetView(APIView):
+class getEspecialidadView(APIView):
     permission_classes = [AllowAny]
 
     @extend_schema(
@@ -397,7 +406,7 @@ class especialidadGetView(APIView):
         serializador = EspecialidadSerializer(especialidad, many=False)
         return Response(serializador.data)
 
-class especialidadPostView(APIView):
+class postEspecialidadView(APIView):
     permission_classes = [IsAuthenticated]
     @extend_schema(
         summary="POST de una Especialidad",
@@ -414,7 +423,7 @@ class especialidadPostView(APIView):
         else:
             return Response(serializador.errors, status=status.HTTP_400_BAD_REQUEST)
 
-class especialidadPutView(APIView):
+class putEspecialidadView(APIView):
     permission_classes = [IsAuthenticated]
     @extend_schema(
         summary="PUT de una Especialidad",
@@ -431,7 +440,7 @@ class especialidadPutView(APIView):
         else:
             return Response(serializador.errors, status=status.HTTP_400_BAD_REQUEST)
 
-class especialidadDeleteView(APIView):
+class deleteEspecialidadView(APIView):
     permission_classes = [IsAuthenticated]
     @extend_schema(
         summary="DELETE de una Especialidad",
@@ -488,7 +497,7 @@ class todasAseguradorasListView(generics.ListAPIView):
         "nombre",
     ]
 
-class aseguradoraGetView(APIView):
+class getAseguradoraView(APIView):
     permission_classes = [IsAuthenticated]
 
     @extend_schema(
@@ -502,7 +511,7 @@ class aseguradoraGetView(APIView):
         serializador = AseguradoraSerializer(aseguradora, many=False)
         return Response(serializador.data)
 
-class aseguradoraPostView(generics.ListAPIView):
+class postAseguradoraView(APIView):
     permission_classes = [IsAuthenticated]
     @extend_schema(
         summary="POST de una Aseguradora",
@@ -521,7 +530,7 @@ class aseguradoraPostView(generics.ListAPIView):
             print(serializador.errors)
             return Response(serializador.errors, status=status.HTTP_400_BAD_REQUEST)
 
-class aseguradoraPutView(APIView):
+class putAseguradoraView(APIView):
     permission_classes = [IsAuthenticated]
     @extend_schema(
         summary="PUT de una Aseguradora",
@@ -538,7 +547,7 @@ class aseguradoraPutView(APIView):
         else:
             return Response(serializador.errors, status=status.HTTP_400_BAD_REQUEST)
 
-class aseguradoraDeleteView(APIView):
+class deleteAseguradoraView(APIView):
     permission_classes = [IsAuthenticated]
     @extend_schema(
         summary="DELETE de una Aseguradora",
@@ -625,7 +634,7 @@ class registrarseRecepcionistaView(APIView):
         else:
             return Response(serializador.errors, status=status.HTTP_400_BAD_REQUEST)
 
-class recepcionistaGetView(APIView):
+class getRecepcionistaView(APIView):
     permission_classes = [IsAuthenticated]
 
     @extend_schema(
@@ -639,7 +648,7 @@ class recepcionistaGetView(APIView):
         serializador = RecepcionistaSerializer(recepcionista, many=False)
         return Response(serializador.data)
 
-class recepcionistaPutView(APIView):
+class putRecepcionistaView(APIView):
     permission_classes = [IsAuthenticated]
     @extend_schema(
         summary="PUT de un Recepcionista",
@@ -661,7 +670,7 @@ class recepcionistaPutView(APIView):
         else:
             return Response(serializador.errors, status=status.HTTP_400_BAD_REQUEST)
 
-class recepcionistaDeleteView(APIView):
+class deleteRecepcionistaView(APIView):
     permission_classes = [IsAuthenticated]
     
     @extend_schema(
@@ -674,10 +683,19 @@ class recepcionistaDeleteView(APIView):
         print(pk)
         print(request.data)
         recepcionista = get_object_or_404(Recepcionista, pk=pk)
-        recepcionista.delete()
-        return Response(status=status.HTTP_204_NO_CONTENT)
+        usuario = recepcionista.usuarioBase
+        try: 
+            recepcionista.delete()
+            usuario.delete()
 
-class pacienteGetView(APIView):
+            return Response({"mensaje":"Usuario borrado"}, status=status.HTTP_204_NO_CONTENT)
+        except ProtectedError:
+            usuario.is_active = False
+            usuario.save(update_fields=["is_active"])
+        
+            return Response({"mensaje":"Usuario desactivado"}, status=status.HTTP_204_NO_CONTENT)
+
+class getPacienteView(APIView):
     permission_classes = [IsAuthenticated]
 
     @extend_schema(
@@ -691,7 +709,7 @@ class pacienteGetView(APIView):
         serializador = PacienteSerializer(paciente, many=False)
         return Response(serializador.data)
 
-class pacientePatchView(APIView):
+class patchPacienteView(APIView):
     permission_classes = [IsAuthenticated]
     
     @extend_schema(
@@ -710,7 +728,7 @@ class pacientePatchView(APIView):
             return Response(serializador.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
-class pacienteDeleteView(APIView):
+class deletePacienteView(APIView):
     permission_classes = [IsAuthenticated]
     
     @extend_schema(
@@ -729,13 +747,12 @@ class pacienteDeleteView(APIView):
             paciente.delete()
             usuario.delete()
 
-            return Response(status=status.HTTP_204_NO_CONTENT)
-
+            return Response({"mensaje":"Usuario borrado"}, status=status.HTTP_200_OK)
         except ProtectedError:
             usuario.is_active = False
             usuario.save(update_fields=["is_active"])
-
-            return Response(status=status.HTTP_204_NO_CONTENT)
+                            
+            return Response({"mensaje":"Usuario desactivado"}, status=status.HTTP_200_OK)
 
 
 

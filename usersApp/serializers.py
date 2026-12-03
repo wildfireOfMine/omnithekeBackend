@@ -207,6 +207,10 @@ class TokenSerializer(TokenObtainPairSerializer):
 
 class PacienteSerializer(serializers.ModelSerializer):
     citasSinAsistir = serializers.SerializerMethodField()
+    usuarioActivo = serializers.SerializerMethodField()
+
+    def get_usuarioActivo(self, obj):
+        return obj.usuarioBase.is_active
 
     def get_citasSinAsistir(self, obj):
         return obj.citas.filter(estado="no_asistio").count()
@@ -220,11 +224,14 @@ class DoctorSerializer(serializers.ModelSerializer):
     nombreEspecialidad = serializers.CharField(source="especialidad.nombre", read_only=True)
     aseguradoras = serializers.PrimaryKeyRelatedField(many=True, queryset=Aseguradora.objects.all())
     nombreAseguradoras = serializers.SerializerMethodField()
+    usuarioActivo = serializers.SerializerMethodField()
     
-
     class Meta:
         model = Doctor
         fields = "__all__"
+
+    def get_usuarioActivo(self, obj):
+        return obj.usuarioBase.is_active
 
     def get_nombreAseguradoras(self, obj):
         nombres = []
@@ -298,6 +305,11 @@ class AseguradoraSerializer(serializers.ModelSerializer):
         fields = "__all__"
 
 class RecepcionistaSerializer(serializers.ModelSerializer):
+    usuarioActivo = serializers.SerializerMethodField()
+
+    def get_usuarioActivo(self, obj):
+        return obj.usuarioBase.is_active
+    
     class Meta:
         model = Recepcionista
         fields = "__all__"
