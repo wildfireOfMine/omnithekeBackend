@@ -338,8 +338,17 @@ class deleteDoctorView(APIView):
         print(pk)
         print(request.data)
         doctor = get_object_or_404(Doctor, pk=pk)
-        doctor.delete()
-        return Response(status=status.HTTP_204_NO_CONTENT)
+        usuario = doctor.usuarioBase
+        try:
+            doctor.delete()
+            usuario.delete()
+            
+            return Response({"mensaje":"Usuario borrado"}, status=status.HTTP_200_OK)
+        except ProtectedError:
+            usuario.is_active = False
+            usuario.save(update_fields=["is_active"])
+                
+            return Response({"mensaje":"Usuario desactivado"}, status=status.HTTP_200_OK)
 
 
 
@@ -674,8 +683,17 @@ class deleteRecepcionistaView(APIView):
         print(pk)
         print(request.data)
         recepcionista = get_object_or_404(Recepcionista, pk=pk)
-        recepcionista.delete()
-        return Response(status=status.HTTP_204_NO_CONTENT)
+        usuario = recepcionista.usuarioBase
+        try: 
+            recepcionista.delete()
+            usuario.delete()
+
+            return Response({"mensaje":"Usuario borrado"}, status=status.HTTP_204_NO_CONTENT)
+        except ProtectedError:
+            usuario.is_active = False
+            usuario.save(update_fields=["is_active"])
+        
+            return Response({"mensaje":"Usuario desactivado"}, status=status.HTTP_204_NO_CONTENT)
 
 class getPacienteView(APIView):
     permission_classes = [IsAuthenticated]
@@ -729,13 +747,12 @@ class deletePacienteView(APIView):
             paciente.delete()
             usuario.delete()
 
-            return Response(status=status.HTTP_204_NO_CONTENT)
-
+            return Response({"mensaje":"Usuario borrado"}, status=status.HTTP_200_OK)
         except ProtectedError:
             usuario.is_active = False
             usuario.save(update_fields=["is_active"])
-
-            return Response(status=status.HTTP_204_NO_CONTENT)
+                            
+            return Response({"mensaje":"Usuario desactivado"}, status=status.HTTP_200_OK)
 
 
 
