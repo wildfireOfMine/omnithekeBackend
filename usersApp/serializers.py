@@ -208,6 +208,17 @@ class TokenSerializer(TokenObtainPairSerializer):
 class PacienteSerializer(serializers.ModelSerializer):
     citasSinAsistir = serializers.SerializerMethodField()
     usuarioActivo = serializers.SerializerMethodField()
+    nombreAseguradoras = serializers.SerializerMethodField()
+    aseguradoras = serializers.PrimaryKeyRelatedField(many=True, queryset=Aseguradora.objects.all())
+
+    def get_nombreAseguradoras(self, obj):
+        nombres = []
+
+        for aseguradora in obj.aseguradoras.all():
+            nombres.append(aseguradora.nombre)
+
+        return nombres
+
 
     def get_usuarioActivo(self, obj):
         return obj.usuarioBase.is_active
