@@ -1,5 +1,5 @@
 from django.shortcuts import render
-from usersApp.models import Paciente, Doctor
+from usersApp.models import Paciente, Doctor, Recepcionista
 from appointmentsApp.models import Cita, Horario, Calendario
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from django_filters.rest_framework import DjangoFilterBackend
@@ -134,6 +134,118 @@ class cancelarCitaView(APIView):
         serializador = CitaSerializer(cita, data=request.data, partial=True)
         if serializador.is_valid():
             serializador.save()
+
+            paciente = cita.paciente
+            if paciente.citas.filter(estado="no_asistio").count() >= 3:
+                print("USUARIO PROCEDIENDO A SER SANCIONADO")
+                recepcionistas = Recepcionista.objects.all()[:10]
+
+                correos = list(recepcionistas.values_list("usuarioBase__email", flat=True))
+                numeroFaltas = paciente.citas.filter(estado="no_asistio").count()
+
+                if correos:
+                    send_mail(
+                        subject="Aviso de paciente",
+                        message=(
+                            f"Hola,\n"
+                            f"Hay un usuario que ha amontonado una cantidad de {paciente.citas.filter(estado="no_asistio").count()}\n",
+                            f"Ese usuario es {paciente.nombre} {paciente.primerApellido} {paciente.segundoApellido} con \n" 
+                            f"el DNI {paciente.documentoIdentidad}, y el teléfono {paciente.telefono}\n"
+                            "Contacte con el paciente y haga las medidas que crea necesarias.\n"
+                            "Si crees que se han confundido, ignora este correo."
+                        ),
+                        from_email=None,
+                        recipient_list=correos,
+                        fail_silently=False,
+                        html_message=f"""
+                        <!DOCTYPE html>
+                        <html lang="es">
+                        <head>
+                            <meta charset="UTF-8">
+                            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                            <title>Aviso de paciente</title>
+                        </head>
+                        <body style="margin: 0; padding: 30px 15px; background-color: #f3f6fa; font-family: Arial, sans-serif; color: #263445;">
+
+                            <div style="max-width: 600px; margin: auto; background-color: #ffffff; border-radius: 12px; overflow: hidden; border: 1px solid #e1e7ef;">
+
+                                <div style="background-color: #176b87; padding: 25px 30px; color: white;">
+                                    <h1 style="margin: 0; font-size: 23px;">Omnitheke</h1>
+                                    <p style="margin: 8px 0 0; font-size: 14px;">
+                                        Sistema de gestión sanitaria
+                                    </p>
+                                </div>
+
+                                <div style="padding: 30px;">
+
+                                    <div style="background-color: #fff3e0; border-left: 5px solid #e69527; padding: 15px; border-radius: 5px; margin-bottom: 25px;">
+                                        <h2 style="margin: 0 0 8px; color: #a65c00; font-size: 18px;">
+                                            Aviso de faltas de asistencia
+                                        </h2>
+                                        <p style="margin: 0; font-size: 14px; color: #76501d;">
+                                            Se ha detectado un paciente con tres o más citas no asistidas.
+                                        </p>
+                                    </div>
+
+                                    <p style="font-size: 15px;">Hola,</p>
+
+                                    <p style="font-size: 15px; line-height: 1.6;">
+                                        Se ha detectado que un paciente ha acumulado
+                                        <strong style="color: #c46b12;">{numeroFaltas} faltas de asistencia</strong>.
+                                        A continuación, se muestran sus datos:
+                                    </p>
+
+                                    <div style="background-color: #f7f9fc; padding: 20px; border-radius: 8px; margin: 20px 0;">
+                                        <h3 style="margin: 0 0 15px; color: #176b87; font-size: 16px;">
+                                            Datos del paciente
+                                        </h3>
+
+                                        <p style="margin: 8px 0; font-size: 14px;">
+                                            <strong>Nombre:</strong>
+                                            {paciente.nombre} {paciente.primerApellido} {paciente.segundoApellido}
+                                        </p>
+
+                                        <p style="margin: 8px 0; font-size: 14px;">
+                                            <strong>DNI:</strong> {paciente.documentoIdentidad}
+                                        </p>
+
+                                        <p style="margin: 8px 0; font-size: 14px;">
+                                            <strong>Teléfono:</strong> {paciente.telefono}
+                                        </p>
+
+                                        <p style="margin: 8px 0; font-size: 14px;">
+                                            <strong>Faltas acumuladas:</strong> {numeroFaltas}
+                                        </p>
+                                    </div>
+
+                                    <p style="font-size: 14px; line-height: 1.6;">
+                                        Por favor, contacte con el paciente y valore las medidas
+                                        que considere oportunas.
+                                    </p>
+
+                                    <p style="font-size: 14px; line-height: 1.6;">
+                                        Si considera que se trata de un error, puede ignorar este aviso
+                                        tras comprobar la información.
+                                    </p>
+
+                                </div>
+
+                                <div style="background-color: #f3f6fa; padding: 18px 30px; text-align: center;">
+                                    <p style="margin: 0; color: #778596; font-size: 12px;">
+                                        Este mensaje ha sido generado automáticamente por Omnitheke.
+                                    </p>
+                                    <p style="margin: 6px 0 0; color: #778596; font-size: 12px;">
+                                        Por favor, no responda directamente a este correo.
+                                    </p>
+                                </div>
+
+                            </div>
+
+                        </body>
+                        </html>
+                        """
+                    )
+
             return Response(serializador.data, status=status.HTTP_201_CREATED)
         else:
             return Response(serializador.errors, status=status.HTTP_400_BAD_REQUEST)
