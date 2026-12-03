@@ -138,7 +138,7 @@ class cancelarCitaView(APIView):
             paciente = cita.paciente
             if paciente.citas.filter(estado="no_asistio").count() >= 3:
                 print("USUARIO PROCEDIENDO A SER SANCIONADO")
-                recepcionistas = Recepcionista.objects.all()[:10]
+                recepcionistas = Recepcionista.objects.all()
 
                 correos = list(recepcionistas.values_list("usuarioBase__email", flat=True))
                 numeroFaltas = paciente.citas.filter(estado="no_asistio").count()
