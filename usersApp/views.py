@@ -329,8 +329,8 @@ class putDoctorView(APIView):
 class deleteDoctorView(APIView):
     permission_classes = [IsAuthenticated]
     @extend_schema(
-        summary="DELETE de una Especialidad",
-        description="Elimina una especialidad en la BBDD",
+        summary="DELETE de un Doctor",
+        description="Elimina o desactiva un doctor en la BBDD",
         request=DoctorSerializer,
         responses=DoctorSerializer,
     )
@@ -349,6 +349,28 @@ class deleteDoctorView(APIView):
             usuario.save(update_fields=["is_active"])
                 
             return Response({"mensaje":"Usuario desactivado"}, status=status.HTTP_200_OK)
+
+class restaurarDoctorView(APIView):
+    permission_classes = [IsAuthenticated]
+    @extend_schema(
+        summary="RESTAURAR un Doctor",
+        description="Restaurar un en la BBDD",
+        request=DoctorSerializer,
+        responses=DoctorSerializer,
+    )
+    def patch(self, request, pk):
+        print(pk)
+        print(request.data)
+        try:
+            doctor = get_object_or_404(Doctor, pk=pk)
+            usuario = doctor.usuarioBase
+            usuario.is_active = True
+            usuario.save(update_fields=["is_active"])
+                
+            return Response(status=status.HTTP_201_CREATED)
+        except:
+            return Response(status=status.HTTP_400_BAD_REQUEST)
+    
 
 
 
@@ -684,16 +706,34 @@ class deleteRecepcionistaView(APIView):
         print(request.data)
         recepcionista = get_object_or_404(Recepcionista, pk=pk)
         usuario = recepcionista.usuarioBase
-        try: 
-            recepcionista.delete()
-            usuario.delete()
-
-            return Response({"mensaje":"Usuario borrado"}, status=status.HTTP_204_NO_CONTENT)
-        except ProtectedError:
-            usuario.is_active = False
-            usuario.save(update_fields=["is_active"])
+        usuario.is_active = False
+        usuario.save(update_fields=["is_active"])
         
-            return Response({"mensaje":"Usuario desactivado"}, status=status.HTTP_204_NO_CONTENT)
+        return Response({"mensaje":"Usuario desactivado"}, status=status.HTTP_204_NO_CONTENT)
+
+class restaurarRecepcionistaView(APIView):
+    permission_classes = [IsAuthenticated]
+    
+    @extend_schema(
+        summary="RESTAURAR un Recepcionista",
+        description="Restaura un recepcionista en la BBDD",
+        request=RecepcionistaSerializer,
+        responses=RecepcionistaSerializer,
+    )
+    def patch(self, request, pk):
+        print(pk)
+        print(request.data)
+        try:
+            recepcionista = get_object_or_404(Recepcionista, pk=pk)
+            usuario = recepcionista.usuarioBase
+
+            usuario.is_active = True
+            usuario.save(update_fields=["is_active"])
+            
+            return Response(status=status.HTTP_201_CREATED)
+        except:
+            return Response(status=status.HTTP_400_BAD_REQUEST)
+    
 
 class getPacienteView(APIView):
     permission_classes = [IsAuthenticated]

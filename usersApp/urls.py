@@ -15,6 +15,7 @@ urlpatterns = [
     path('getDoctor/<int:pk>/', views.getDoctorView.as_view()),
     path('putDoctor/<int:pk>/', views.putDoctorView.as_view()),
     path('deleteDoctor/<int:pk>/', views.deleteDoctorView.as_view()),
+    path('restaurarDoctor/<int:pk>/', views.restaurarDoctorView.as_view()),
 
     path('especialidades/', views.todasEspecialidadesView.as_view()),
     path('especialidadesList/', views.todasEspecialidadesListView.as_view()),
@@ -35,6 +36,7 @@ urlpatterns = [
     path('getRecepcionista/<int:pk>/', views.getRecepcionistaView.as_view()),
     path('putRecepcionista/<int:pk>/', views.putRecepcionistaView.as_view()),
     path('deleteRecepcionista/<int:pk>/', views.deleteRecepcionistaView.as_view()),
+    path('restaurarRecepcionista/<int:pk>/', views.restaurarRecepcionistaView.as_view()),
     path('getPaciente/<str:pk>/', views.getPacienteView.as_view()),
     path('patchPaciente/<int:pk>/', views.patchPacienteView.as_view()),
     path('deletePaciente/<int:pk>/', views.deletePacienteView.as_view()),
