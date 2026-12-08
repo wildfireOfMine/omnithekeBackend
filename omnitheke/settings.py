@@ -40,6 +40,8 @@ AUTH_USER_MODEL = "usersApp.Usuario"
 # Application definition
 
 INSTALLED_APPS = [
+    'daphne',
+    'channels',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -185,4 +187,20 @@ TASKS = {
     "default": {
         "BACKEND": "django.tasks.backends.immediate.ImmediateBackend",
     }
+}
+
+ASGI_APPLICATION = "omnitheke.asgi.application"
+
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels_redis.core.RedisChannelLayer",
+        "CONFIG": {
+            "hosts": [
+                (
+                 os.environ.get("REDIS_HOST", default="127.0.0.1"),
+                 int(os.environ.get("REDIS_PORT", default=6379))
+                )
+            ],
+        },
+    },
 }

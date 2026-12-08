@@ -18,6 +18,9 @@ from django.core.mail import send_mail
 from datetime import datetime
 from usersApp.permissions import SinPenalizar, ComprobandoCitaExistente
 from django.utils.timezone import make_aware, get_current_timezone
+from channels.layers import get_channel_layer
+from asgiref.sync import async_to_sync
+from django.db import transaction
 
 # Create your views here.
 
@@ -271,6 +274,18 @@ class crearCitaView(APIView):
         serializador = CitaSerializer(data=request.data)
         if serializador.is_valid():
             cita = serializador.save()
+
+            channelLayer = get_channel_layer()
+
+            async_to_sync(channelLayer.group_send)(
+                "recepcionistas",
+                {
+                    "type": "cita.actualizada",
+                    "tipo": "nueva_cita",
+                    "cita_id": cita.id,
+                }
+            )
+
             send_mail(
                 subject="Nueva cita médica - Omnitheke",
                 message=f"""
@@ -302,6 +317,22 @@ class confirmarCitaView(APIView):
         serializador = CitaSerializer(cita, data=request.data, partial=True)
         if serializador.is_valid():
             cita = serializador.save()
+
+            usuarioId = cita.calendario.doctor.usuarioBase_id
+            channelLayer = get_channel_layer()
+
+            def notificarCita():
+                async_to_sync(channelLayer.group_send)(
+                    f"citas_usuario_{usuarioId}",
+                    {
+                        "type": "cita.actualizada",
+                        "tipo": "cita_aprobada",
+                        "cita_id": cita.pk
+                    }
+                )
+
+            transaction.on_commit(notificarCita)
+
             return Response(serializador.data, status=status.HTTP_200_OK)
         else:
             print(serializador.errors);
