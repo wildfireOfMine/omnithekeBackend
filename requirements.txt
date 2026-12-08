@@ -2,7 +2,6 @@ asgiref==3.11.1
 attrs==26.1.0
 autobahn==26.11.2
 Automat==25.4.16
-cbor2==6.3.0
 cffi==2.1.1
 channels==4.3.2
 channels_redis==4.3.0
@@ -15,7 +14,6 @@ django-cors-headers==4.9.0
 django-filter==26.1
 djangorestframework==3.17.1
 djangorestframework_simplejwt==5.5.1
-dotenv==0.9.9
 drf-spectacular==0.29.0
 drf-yasg==1.21.15
 hyperlink==21.0.0
@@ -36,7 +34,6 @@ pytz==2026.1.post1
 PyYAML==6.0.3
 redis==5.2.1
 referencing==0.37.0
-rest-framework-simplejwt==0.0.2
 rpds-py==0.30.0
 service-identity==26.1.0
 six==1.17.0
