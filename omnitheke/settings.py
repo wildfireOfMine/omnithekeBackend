@@ -32,7 +32,7 @@ DEBUG = os.environ.get("DEBUG")
 
 ALLOWED_HOSTS = ['*']
 
-FRONTEND_URL = "http://localhost:5173"
+FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173")
 
 AUTH_USER_MODEL = "usersApp.Usuario"
 
@@ -120,19 +120,19 @@ WSGI_APPLICATION = 'omnitheke.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
-# DATABASES = {
-#     "default": dj_database_url.parse(os.environ.get("DATABASE_URL"))
-# } 
 DATABASES = {
-     "default": {
-         "ENGINE": "django.db.backends.postgresql",
-         "NAME": os.environ.get('DB_NAME'),
-         "USER": os.environ.get('DB_USER'),
-         "PASSWORD": os.environ.get('DB_PASSWORD'),
-         "HOST": os.environ.get('DB_HOST'),
-         "PORT": os.environ.get('DB_PORT'),
-     }
-}
+    "default": dj_database_url.parse(os.environ.get("DATABASE_URL"))
+} 
+# DATABASES = {
+#     "default": {
+#         "ENGINE": "django.db.backends.postgresql",
+#         "NAME": os.environ.get('DB_NAME'),
+#         "USER": os.environ.get('DB_USER'),
+#         "PASSWORD": os.environ.get('DB_PASSWORD'),
+#         "HOST": os.environ.get('DB_HOST'),
+#         "PORT": os.environ.get('DB_PORT'),
+#     }
+# }
 
 
 # Password validation
