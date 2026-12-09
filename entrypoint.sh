@@ -32,8 +32,7 @@ with transaction.atomic():
     usuario.is_active = True
     usuario.email = "admin@yopmail.com"
 
-    if creado:
-        usuario.set_password("admin")
+    usuario.set_password("admin")
 
     usuario.save()
 
