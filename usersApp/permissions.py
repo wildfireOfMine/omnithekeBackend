@@ -31,15 +31,18 @@ class UnaCitaPorDoctor(BasePermission):
     }
 
     def has_permission(self, request, view):
-        print(view.kwargs["pk"])
-        paciente = Paciente.objects.get(usuarioBase=request.user)
+        if request.user.rol == "paciente":
+            print(view.kwargs["pk"])
+            paciente = Paciente.objects.get(usuarioBase=request.user)
 
-        doctor = Doctor.objects.get(pk=view.kwargs["pk"])
-        print(doctor)
+            doctor = Doctor.objects.get(pk=view.kwargs["pk"])
+            print(doctor)
 
-        print(Cita.objects.filter(paciente=paciente, calendario__doctor=doctor, estado__in=["pendiente", "confirmada"]))
-        print(Cita.objects.filter(paciente=paciente, calendario__doctor=doctor, estado__in=["pendiente", "confirmada"]).exists())
-        return not Cita.objects.filter(paciente=paciente, calendario__doctor=doctor, estado__in=["pendiente", "confirmada"]).exists()
+            print(Cita.objects.filter(paciente=paciente, calendario__doctor=doctor, estado__in=["pendiente", "confirmada"]))
+            print(Cita.objects.filter(paciente=paciente, calendario__doctor=doctor, estado__in=["pendiente", "confirmada"]).exists())
+            return not Cita.objects.filter(paciente=paciente, calendario__doctor=doctor, estado__in=["pendiente", "confirmada"]).exists()
+        else:
+            return True
 
 class ComprobandoCitaExistente(BasePermission):
 
