@@ -10,6 +10,7 @@ from rest_framework import permissions, status
 from appointmentsApp.models import Cita
 from historyApp.serializers import ConsultaSerializer
 from historyApp.models import Consulta
+from historyApp.permissions import ConsultaPropia
 
 # Create your views here.
 
@@ -46,7 +47,7 @@ class todasConsultasPacienteView(generics.ListAPIView):
         return super().get_queryset().filter(paciente__usuarioBase=self.request.user)
 
 class consultaView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, ConsultaPropia]
 
     @extend_schema(
         summary="GET de una Consulta",
@@ -56,6 +57,7 @@ class consultaView(APIView):
     )
     def get(self, request, pk):
         consulta = Consulta.objects.get(pk=pk)
+        self.check_object_permissions(request, consulta)
         serializador = ConsultaSerializer(consulta, many=False)
         return Response(serializador.data)
 
